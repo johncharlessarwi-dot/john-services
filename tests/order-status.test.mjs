@@ -20,3 +20,12 @@ test('reject object current state', () => { assert.throws(() => transitionOrderS
 test('reject bidi override in cancellation reason', () => { assert.throws(() => transitionOrderStatus('pending','cancelled','Customer\u202ecancelled')); });
 
 test('reject invisible direction mark in cancellation audit', () => { assert.throws(() => transitionOrderStatus('pending','cancelled','Customer\u200frequest')); });
+
+test('rejects non-string transition lookup without coercing untrusted values', () => {
+  let accessed = false;
+  const status = Object.defineProperty({}, Symbol.toPrimitive, {
+    get() { accessed = true; throw new Error('untrusted coercion executed'); }
+  });
+  assert.throws(() => allowedOrderTransitions(status), TypeError);
+  assert.equal(accessed, false);
+});
