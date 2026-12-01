@@ -3,7 +3,13 @@ import Head from "next/head";
 
 export default function Home() {
   return <>
-    <Head><title>John Online Services and Applications</title></Head>
+    <Head>
+      <title>John Online Services and Applications</title>
+      <meta name="description" content="Website development, digital services, and online application support across Tanzania from John Online Services and Applications." />
+      <meta property="og:title" content="John Online Services and Applications" />
+      <meta property="og:description" content="Website development, digital services, and online application support across Tanzania." />
+      <meta property="og:type" content="website" />
+    </Head>
     <a href="#main-content" className="skip-link">Skip to main content</a>
     <style jsx global>{`
       .skip-link { position: fixed; top: .75rem; left: .75rem; transform: translateY(-200%); z-index: 1000; background: #fff; color: #111; padding: .75rem 1rem; border-radius: .5rem; }
