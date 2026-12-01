@@ -6,3 +6,7 @@ uploads
 .env
 .env.*
 !.env.example
+
+# Local order data and SQLite sidecars
+/database/orders.db
+/database/orders.db-*
