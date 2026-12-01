@@ -23,3 +23,13 @@ test('reject boolean expiry timestamp', () => { assert.throws(() => isQuoteExpir
 test('reject array current timestamp', () => { assert.throws(() => isQuoteExpired('2026-11-09',[2026,11,9]),TypeError); });
 
 test('quote expiration at exact boundary is expired', () => { const q=createQuoteValidity('2026-11-09T10:00:00Z',1); assert.equal(isQuoteExpired(q.expiresAt,q.expiresAt),true); });
+
+test('requires explicit timezone on string timestamps', () => {
+  assert.throws(() => createQuoteValidity('2026-11-04T10:00:00', 30), TypeError);
+  assert.throws(() => isQuoteExpired('2026-11-04'), TypeError);
+});
+
+test('normalizes explicit timezone offsets to UTC', () => {
+  const q = createQuoteValidity('2026-11-04T13:00:00+03:00', 30);
+  assert.equal(q.issuedAt, '2026-11-04T10:00:00.000Z');
+});

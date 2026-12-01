@@ -15,3 +15,9 @@ test('rejects foreign, malformed, fixed-line and unsafe input', () => {
 test('reject very long telephone string', () => { assert.throws(() => normalizeTanzaniaMobile(' '.repeat(100)+'0698170989'),RangeError); });
 
 test('reject nonbreaking space in recipient number', () => { assert.throws(() => normalizeTanzaniaMobile('+255\u00a0698170989'),RangeError); });
+
+test('rejects control characters instead of silently removing them', () => {
+  for (const value of ['0698170989\n', '0698170989\t', '0698\u0000170989']) {
+    assert.throws(() => normalizeTanzaniaMobile(value), RangeError);
+  }
+});
