@@ -13,4 +13,11 @@ for (const file of ["index.tsx", "services.tsx"]) {
     assert.match(source, /href="#main-content"/);
     assert.match(source, /<main id="main-content" tabIndex=\{-1\}[^>]*>/);
   });
+
+  test(file + " provides a search description and social preview metadata", () => {
+    assert.match(source, /<meta name="description" content="[^"]{40,}"/);
+    assert.match(source, /<meta property="og:title" content="[^"]+"/);
+    assert.match(source, /<meta property="og:description" content="[^"]{40,}"/);
+    assert.match(source, /<meta property="og:type" content="website"/);
+  });
 }
