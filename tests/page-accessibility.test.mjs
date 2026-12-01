@@ -11,6 +11,6 @@ for (const file of ["index.tsx", "services.tsx"]) {
 
   test(file + " provides keyboard skip navigation to a focusable main landmark", () => {
     assert.match(source, /href="#main-content"/);
-    assert.match(source, /<main id="main-content" tabIndex=\{-1\}>/);
+    assert.match(source, /<main id="main-content" tabIndex=\{-1\}[^>]*>/);
   });
 }
