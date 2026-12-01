@@ -3,7 +3,13 @@ import Link from "next/link";
 
 export default function Services() {
   return (
-    <main style={{ maxWidth: "44rem", margin: "auto", padding: "1rem" }}>
+    <>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      <style jsx global>{`
+        .skip-link { position: fixed; top: .75rem; left: .75rem; transform: translateY(-200%); z-index: 1000; background: #fff; color: #111; padding: .75rem 1rem; border-radius: .5rem; }
+        .skip-link:focus { transform: translateY(0); outline: 3px solid #1d4ed8; outline-offset: 2px; }
+      `}</style>
+      <main id="main-content" tabIndex={-1} style={{ maxWidth: "44rem", margin: "auto", padding: "1rem" }}>
       <Head><title>Services | John Online Services and Applications</title></Head>
       <nav aria-label="Site navigation"><Link href="/">Home</Link> · <span aria-current="page">Services</span></nav>
       <h1>Our services</h1>
@@ -14,6 +20,7 @@ export default function Services() {
       <h2>Website development</h2>
       <p>Discuss the pages, features and contact options your business needs.</p>
       <a href="https://wa.me/255698170989">Ask about a service on WhatsApp</a>
-    </main>
+      </main>
+    </>
   );
 }
