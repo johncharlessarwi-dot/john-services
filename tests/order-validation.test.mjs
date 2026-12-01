@@ -49,3 +49,23 @@ test('reject invisible left-to-right mark in notes', () => { assert.equal(valida
 test('validated service identifiers are immutable', () => { const result=validateOrderDraft({customerName:'John',phone:'255698170989',services:['web']}); assert.equal(Object.isFrozen(result.value.services),true); });
 
 test('validated customer order is immutable', () => { const result=validateOrderDraft({customerName:'John',phone:'255698170989',services:['web']}); assert.equal(Object.isFrozen(result.value),true); });
+
+
+test('rejects sparse service selections instead of accepting missing identifiers', () => {
+  const services = new Array(1);
+  const result = validateOrderDraft({ customerName: 'John', phone: '255698170989', services });
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.includes('Services must contain 1–20 valid service identifiers'));
+});
+
+test('does not execute accessor-backed order fields', () => {
+  let accessed = false;
+  const input = { phone: '255698170989', services: ['web'] };
+  Object.defineProperty(input, 'customerName', {
+    enumerable: true,
+    get() { accessed = true; throw new Error('untrusted getter executed'); }
+  });
+  const result = validateOrderDraft(input);
+  assert.equal(accessed, false);
+  assert.equal(result.ok, false);
+});
