@@ -28,3 +28,16 @@ test('neutralize bidi-prefixed CSV formulas', () => { const csv=exportOrderSumma
 test('reject excessively high spreadsheet total', () => { assert.throws(() => exportOrderSummaryCsv([{reference:'A',customerName:'John',status:'pending',totalTzs:100_000_001}]),RangeError); });
 
 test('reject oversized aggregate spreadsheet export', () => { const records=Array.from({length:600},(_,i)=>({reference:`A-${i}`,customerName:'x'.repeat(10000),status:'pending',totalTzs:1})); assert.throws(() => exportOrderSummaryCsv(records),RangeError); });
+
+test('does not execute accessor-backed CSV fields', () => {
+  for (const key of ['reference', 'customerName', 'status', 'totalTzs']) {
+    let accessed = false;
+    const order = { reference: 'A-1', customerName: 'John', status: 'pending', totalTzs: 10 };
+    Object.defineProperty(order, key, {
+      enumerable: true,
+      get() { accessed = true; throw new Error('untrusted getter executed'); }
+    });
+    assert.throws(() => exportOrderSummaryCsv([order]));
+    assert.equal(accessed, false, key);
+  }
+});
