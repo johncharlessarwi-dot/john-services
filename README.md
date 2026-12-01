@@ -27,9 +27,10 @@ A premium Tanzanian digital agency platform for HESLB, university applications, 
    ```bash
    npm install
    ```
-2. Initialize the SQLite database:
+2. Run the automated checks:
    ```bash
-   npm run prepare
+   npm test
+   npm run typecheck
    ```
 3. Run the development server:
    ```bash
