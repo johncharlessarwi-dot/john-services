@@ -30,3 +30,30 @@ test('reject bidi override in WhatsApp service name', () => { assert.throws(() =
 test('reject hidden RTL mark in WhatsApp customer', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\u200f',serviceName:'CV'})); });
 
 test('reject hidden LTR mark in WhatsApp service', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\u200e'})); });
+
+test('does not execute accessor-backed order fields', () => {
+  for (const key of ['customerName', 'serviceName', 'reference']) {
+    let accessed = false;
+    const order = { customerName: 'John', serviceName: 'CV', reference: 'ORD-1' };
+    Object.defineProperty(order, key, {
+      enumerable: true,
+      get() {
+        accessed = true;
+        throw new Error('untrusted getter executed');
+      }
+    });
+    assert.throws(() => createWhatsAppOrderLink(order), TypeError);
+    assert.equal(accessed, false, key);
+  }
+});
+
+test('rejects inherited and exotic order records', () => {
+  const inherited = Object.create({ customerName: 'John' });
+  inherited.serviceName = 'CV';
+  assert.throws(() => createWhatsAppOrderLink(inherited), TypeError);
+  assert.throws(() => createWhatsAppOrderLink(['John', 'CV']), TypeError);
+  assert.throws(() => createWhatsAppOrderLink(Object.assign(new Date(), {
+    customerName: 'John',
+    serviceName: 'CV'
+  })), TypeError);
+});
