@@ -15,21 +15,21 @@ test('rejects unbounded and malformed data', () => {
   assert.throws(() => createWhatsAppOrderLink({ customerName: 'A', serviceName: '' }));
   assert.throws(() => createWhatsAppOrderLink({ customerName: 'A', serviceName: 'B' }, { businessNumber: '+invalid' }));
 });
-test('reject customer newline injection', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\\nPaid',serviceName:'CV'})); });
-test('reject service newline injection', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\\nApproved'})); });
-test('reject NUL in service label', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\\0'})); });
+test('reject customer newline injection', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\nPaid',serviceName:'CV'})); });
+test('reject service newline injection', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\nApproved'})); });
+test('reject NUL in service label', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\0'})); });
 test('encode Swahili Unicode message', () => { assert.match(new URL(createWhatsAppOrderLink({customerName:'Juma',serviceName:'Maombi ya chuo'})).searchParams.get('text'),/Maombi ya chuo/); });
 test('reject nonstring business number', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV'},{businessNumber:255698170989}),TypeError); });
 
 test('reject all-zero WhatsApp merchant destination', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV'},{businessNumber:'000000000'}),TypeError); });
 
-test('reject bidi override in WhatsApp customer name', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\\u202eAdmin',serviceName:'CV'})); });
+test('reject bidi override in WhatsApp customer name', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\u202eAdmin',serviceName:'CV'})); });
 
-test('reject bidi override in WhatsApp service name', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\\u2066Paid'})); });
+test('reject bidi override in WhatsApp service name', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\u2066Paid'})); });
 
-test('reject hidden RTL mark in WhatsApp customer', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\\u200f',serviceName:'CV'})); });
+test('reject hidden RTL mark in WhatsApp customer', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John\u200f',serviceName:'CV'})); });
 
-test('reject hidden LTR mark in WhatsApp service', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\\u200e'})); });
+test('reject hidden LTR mark in WhatsApp service', () => { assert.throws(() => createWhatsAppOrderLink({customerName:'John',serviceName:'CV\u200e'})); });
 
 test('does not execute accessor-backed order fields', () => {
   for (const key of ['customerName', 'serviceName', 'reference']) {
