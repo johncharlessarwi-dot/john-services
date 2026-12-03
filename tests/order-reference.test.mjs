@@ -15,3 +15,17 @@ test('rejects invalid date or random source', () => {
   assert.throws(() => createOrderReference('2026-11-04', () => Buffer.alloc(2)));
 });
 test('reject array date input', () => { assert.throws(() => createOrderReference([]),TypeError); });
+
+test('does not execute custom Date coercion hooks', () => {
+  let accessed = false;
+  const date = new Date('2026-11-04T10:00:00Z');
+  Object.defineProperty(date, Symbol.toPrimitive, {
+    get() {
+      accessed = true;
+      throw new Error('untrusted Date coercion executed');
+    }
+  });
+  const reference = createOrderReference(date, () => Buffer.from('aabbccddeeff', 'hex'));
+  assert.equal(reference, 'JOS-20261104-AABBCCDDEEFF');
+  assert.equal(accessed, false);
+});
