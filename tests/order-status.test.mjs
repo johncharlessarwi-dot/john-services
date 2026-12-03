@@ -29,3 +29,9 @@ test('rejects non-string transition lookup without coercing untrusted values', (
   assert.throws(() => allowedOrderTransitions(status), TypeError);
   assert.equal(accessed, false);
 });
+
+test('reject newline and carriage-return injection in cancellation reasons', () => {
+  for (const reason of ['Customer request\\nADMIN APPROVED', 'Customer request\\rADMIN APPROVED']) {
+    assert.throws(() => transitionOrderStatus('pending', 'cancelled', reason), RangeError);
+  }
+});
