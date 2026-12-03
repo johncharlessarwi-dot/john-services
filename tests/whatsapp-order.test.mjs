@@ -57,3 +57,17 @@ test('rejects inherited and exotic order records', () => {
     serviceName: 'CV'
   })), TypeError);
 });
+
+test('fails closed when a WhatsApp order proxy throws during reflection', () => {
+  const hostileOrder = new Proxy({}, {
+    getPrototypeOf() { throw new Error('untrusted prototype trap'); }
+  });
+  assert.throws(() => createWhatsAppOrderLink(hostileOrder), TypeError);
+});
+
+test('fails closed when WhatsApp options proxy getters throw', () => {
+  const hostileOptions = new Proxy({}, {
+    get() { throw new Error('untrusted option getter'); }
+  });
+  assert.throws(() => createWhatsAppOrderLink({ customerName: 'John', serviceName: 'CV' }, hostileOptions), TypeError);
+});
