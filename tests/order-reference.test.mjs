@@ -29,3 +29,15 @@ test('does not execute custom Date coercion hooks', () => {
   assert.equal(reference, 'JOS-20261104-AABBCCDDEEFF');
   assert.equal(accessed, false);
 });
+
+test('does not invoke a caller-overridden Buffer formatter', () => {
+  let called = false;
+  const bytes = Buffer.from('aabbccddeeff', 'hex');
+  bytes.toString = () => {
+    called = true;
+    throw new Error('untrusted Buffer formatter executed');
+  };
+  const reference = createOrderReference('2026-11-04', () => bytes);
+  assert.equal(reference, 'JOS-20261104-AABBCCDDEEFF');
+  assert.equal(called, false);
+});
