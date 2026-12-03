@@ -69,3 +69,30 @@ test('does not execute accessor-backed order fields', () => {
   assert.equal(accessed, false);
   assert.equal(result.ok, false);
 });
+
+
+test('does not execute accessor-backed service array entries', () => {
+  let accessed = false;
+  const services = [];
+  Object.defineProperty(services, '0', {
+    enumerable: true,
+    get() { accessed = true; throw new Error('untrusted service getter executed'); }
+  });
+  services.length = 1;
+  const result = validateOrderDraft({ customerName: 'John', phone: '255698170989', services });
+  assert.equal(accessed, false);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.includes('Services must contain 1–20 valid service identifiers'));
+});
+
+test('does not execute a custom service array iterator', () => {
+  let iterated = false;
+  const services = ['web'];
+  Object.defineProperty(services, Symbol.iterator, {
+    get() { iterated = true; throw new Error('untrusted iterator getter executed'); }
+  });
+  const result = validateOrderDraft({ customerName: 'John', phone: '255698170989', services });
+  assert.equal(iterated, false);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.services, ['web']);
+});
