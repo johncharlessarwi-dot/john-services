@@ -41,3 +41,26 @@ test('does not execute accessor-backed CSV fields', () => {
     assert.equal(accessed, false, key);
   }
 });
+
+test('does not execute a caller-controlled order array iterator', () => {
+  let accessed = false;
+  const orders = [{ reference: 'A-1', customerName: 'John', status: 'pending', totalTzs: 10 }];
+  Object.defineProperty(orders, Symbol.iterator, {
+    get() {
+      accessed = true;
+      throw new Error('untrusted iterator getter executed');
+    }
+  });
+  assert.match(exportOrderSummaryCsv(orders), /A-1/);
+  assert.equal(accessed, false);
+});
+
+test('fails closed when a proxied order array throws during slot inspection', () => {
+  const orders = new Proxy([{ reference: 'A-1', customerName: 'John', status: 'pending', totalTzs: 10 }], {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === '0') throw new Error('untrusted descriptor trap');
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    }
+  });
+  assert.throws(() => exportOrderSummaryCsv(orders), TypeError);
+});
