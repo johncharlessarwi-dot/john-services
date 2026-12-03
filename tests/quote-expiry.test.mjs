@@ -33,3 +33,17 @@ test('normalizes explicit timezone offsets to UTC', () => {
   const q = createQuoteValidity('2026-11-04T13:00:00+03:00', 30);
   assert.equal(q.issuedAt, '2026-11-04T10:00:00.000Z');
 });
+
+test('does not invoke custom Date coercion hooks for quote timestamps', () => {
+  let accessed = false;
+  const date = new Date('2026-11-04T10:00:00Z');
+  Object.defineProperty(date, Symbol.toPrimitive, {
+    get() {
+      accessed = true;
+      throw new Error('untrusted Date coercion executed');
+    }
+  });
+  const quote = createQuoteValidity(date, 30);
+  assert.equal(quote.issuedAt, '2026-11-04T10:00:00.000Z');
+  assert.equal(accessed, false);
+});
