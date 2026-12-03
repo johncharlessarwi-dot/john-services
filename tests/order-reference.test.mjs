@@ -41,3 +41,15 @@ test('does not invoke a caller-overridden Buffer formatter', () => {
   assert.equal(reference, 'JOS-20261104-AABBCCDDEEFF');
   assert.equal(called, false);
 });
+
+test('rejects impossible calendar dates and locale-dependent date strings', () => {
+  for (const value of ['2026-02-30', '11/04/2026', '2026-11-04T10:00:00+03:00']) {
+    assert.throws(() => createOrderReference(value), TypeError);
+  }
+});
+
+test('accepts valid UTC ISO timestamps with or without milliseconds', () => {
+  const random = () => Buffer.from('aabbccddeeff', 'hex');
+  assert.equal(createOrderReference('2026-11-04T10:00:00Z', random), 'JOS-20261104-AABBCCDDEEFF');
+  assert.equal(createOrderReference('2026-11-04T10:00:00.123Z', random), 'JOS-20261104-AABBCCDDEEFF');
+});
