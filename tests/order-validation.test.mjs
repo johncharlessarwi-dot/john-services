@@ -96,3 +96,27 @@ test('does not execute a custom service array iterator', () => {
   assert.equal(result.ok, true);
   assert.deepEqual(result.value.services, ['web']);
 });
+
+test('does not execute a custom map getter during service normalization', () => {
+  let accessed = false;
+  const services = ['HESLB'];
+  Object.defineProperty(services, 'map', {
+    get() { accessed = true; throw new Error('untrusted map getter executed'); }
+  });
+  const result = validateOrderDraft({ customerName: 'John', phone: '255698170989', services });
+  assert.equal(accessed, false);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.services, ['heslb']);
+});
+
+test('does not call an attacker-supplied map function during service normalization', () => {
+  let called = false;
+  const services = ['HESLB'];
+  Object.defineProperty(services, 'map', {
+    value() { called = true; throw new Error('untrusted map function executed'); }
+  });
+  const result = validateOrderDraft({ customerName: 'John', phone: '255698170989', services });
+  assert.equal(called, false);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.services, ['heslb']);
+});
