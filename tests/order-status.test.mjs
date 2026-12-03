@@ -31,7 +31,8 @@ test('rejects non-string transition lookup without coercing untrusted values', (
 });
 
 test('reject newline and carriage-return injection in cancellation reasons', () => {
-  for (const reason of ['Customer request\\nADMIN APPROVED', 'Customer request\\rADMIN APPROVED']) {
+  for (const separator of [String.fromCharCode(10), String.fromCharCode(13)]) {
+    const reason = 'Customer request' + separator + 'ADMIN APPROVED';
     assert.throws(() => transitionOrderStatus('pending', 'cancelled', reason), RangeError);
   }
 });
