@@ -120,3 +120,24 @@ test('does not call an attacker-supplied map function during service normalizati
   assert.equal(result.ok, true);
   assert.deepEqual(result.value.services, ['heslb']);
 });
+
+test('fails closed when an order proxy throws during prototype inspection', () => {
+  const hostile = new Proxy({}, {
+    getPrototypeOf() { throw new Error('untrusted prototype trap'); }
+  });
+  const result = validateOrderDraft(hostile);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.includes('Order could not be safely inspected'));
+});
+
+test('fails closed when a service array proxy throws during slot inspection', () => {
+  const services = new Proxy(['web'], {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === '0') throw new Error('untrusted descriptor trap');
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    }
+  });
+  const result = validateOrderDraft({ customerName: 'John', phone: '255698170989', services });
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.includes('Order could not be safely inspected'));
+});
