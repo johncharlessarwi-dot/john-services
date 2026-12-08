@@ -1,4 +1,4 @@
-name: Order utility tests
+name: Order utility and application quality checks
 
 on:
   pull_request:
@@ -8,10 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: john-services-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  node-tests:
+  quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,5 +23,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Verify order utilities
-        run: node --test tests/*.test.mjs
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run unit and regression tests
+        run: npm test
+      - name: Type-check application
+        run: npm run typecheck
+      - name: Verify production build
+        run: npm run build
