@@ -10,6 +10,8 @@
 
 # JOHN ONLINE SERVICES
 
+[![Proprietary License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
+
 A premium Tanzanian digital agency platform for HESLB, university applications, RITA services, and urgent government support.
 
 ## Features
