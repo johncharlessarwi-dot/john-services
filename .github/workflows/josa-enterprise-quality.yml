@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: josa-quality-${{ github.workflow-${{ github.ref
+  group: josa-quality-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,11 +25,10 @@ jobs:
         id: detect
         shell: bash
         run: |
-          if [ ! -f package.json ]; then
-            echo "node_project=false" >> "$GITHUB_OUTPUT"
-            echo "No package.json found; Node quality checks are not applicable."
-          else
+          if [ -f package.json ]; then
             echo "node_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "node_project=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up Node.js
@@ -37,23 +36,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies
         if: steps.detect.outputs.node_project == 'true'
-        shell: bash
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          elif [ -f pnpm-lock.yaml ]; then
-            corepack enable
-            pnpm install --frozen-lockfile
-          elif [ -f yarn.lock ]; then
-            corepack enable
-            yarn install --immutable
-          else
-            npm install
-          fi
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
       - name: Lint
         if: steps.detect.outputs.node_project == 'true'
@@ -73,4 +60,4 @@ jobs:
 
       - name: Non-Node repository notice
         if: steps.detect.outputs.node_project != 'true'
-        run: echo "No package.json detected. Add repository-specific quality jobs for this stack."
+        run: echo "No package.json detected; configure stack-specific quality checks for this repository."
