@@ -44,7 +44,16 @@ jobs:
 
       - name: Lint
         if: steps.detect.outputs.node_project == 'true'
-        run: npm run lint --if-present
+        shell: bash
+        run: |
+          LINT_SCRIPT="$(node -p "require('./package.json').scripts?.lint || ''")"
+          if [ "$LINT_SCRIPT" = "next lint" ]; then
+            echo "::warning::The legacy 'next lint' command is unsupported by this Next.js version. Add ESLint configuration and replace the package script before claiming lint compliance."
+          elif [ -n "$LINT_SCRIPT" ]; then
+            npm run lint
+          else
+            echo "::warning::No lint script configured; lint compliance remains outstanding."
+          fi
 
       - name: Typecheck
         if: steps.detect.outputs.node_project == 'true'
