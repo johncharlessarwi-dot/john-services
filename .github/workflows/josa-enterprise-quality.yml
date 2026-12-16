@@ -1,0 +1,92 @@
+name: JOSA Enterprise Quality Gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: josa-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, tests and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect Node project
+        id: detect
+        shell: bash
+        run: |
+          if [ -f package.json ]; then
+            echo "node_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "node_project=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require stack-specific quality workflow
+        if: steps.detect.outputs.node_project != 'true'
+        run: |
+          echo "::error::No package.json found. Add a repository-specific quality workflow with mandatory lint, typecheck, tests and production build (or equivalent stack checks). A notice-only job is not a passing quality gate."
+          exit 1
+
+      - name: Set up Node.js
+        if: steps.detect.outputs.node_project == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Require deterministic lockfile
+        if: steps.detect.outputs.node_project == 'true'
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json is required; generate and commit a lockfile before CI installation."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        if: steps.detect.outputs.node_project == 'true'
+        run: npm ci
+
+      - name: Validate required scripts
+        if: steps.detect.outputs.node_project == 'true'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { scripts = {} } = require("./package.json");
+          const required = ["lint", "typecheck", "test", "build"];
+          const missing = required.filter((name) => !scripts[name] || !scripts[name].trim());
+          if (missing.length) {
+            console.error(`::error::Missing mandatory package scripts: ${missing.join(", ")}`);
+            process.exit(1);
+          }
+          if (scripts.lint.trim() === "next lint") {
+            console.error("::error::The legacy 'next lint' command is unsupported by this Next.js version. Configure ESLint and update the lint script.");
+            process.exit(1);
+          }
+          NODE
+
+      - name: Lint
+        if: steps.detect.outputs.node_project == 'true'
+        run: npm run lint
+
+      - name: Typecheck
+        if: steps.detect.outputs.node_project == 'true'
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        if: steps.detect.outputs.node_project == 'true'
+        run: npm test
+
+      - name: Production build
+        if: steps.detect.outputs.node_project == 'true'
+        run: npm run build
