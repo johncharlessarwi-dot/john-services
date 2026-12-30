@@ -5,6 +5,7 @@ export default function Home() {
   return <>
     <Head>
       <title>John Online Services and Applications</title>
+      <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='70' font-size='68' text-anchor='middle'%3E🎅%3C/text%3E%3C/svg%3E" />
       <meta name="description" content="Website development, digital services, and online application support across Tanzania from John Online Services and Applications." />
       <meta property="og:title" content="John Online Services and Applications" />
       <meta property="og:description" content="Website development, digital services, and online application support across Tanzania." />
