@@ -29,6 +29,6 @@ export default function Home() {
       @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
     `}</style>
     <main id="main-content" tabIndex={-1}><h1>John Online Services and Applications</h1><p>Website development and online application services across Tanzania.</p><nav aria-label="Site navigation"><Link href="/services">Explore our services</Link></nav></main>
-    <footer>Developed by John Charles Sarwi · <a href="https://wa.me/255698170989">Contact the developer on WhatsApp</a></footer>
+    <footer>Happy New Year 2027 · © 2027 John Online Services and Applications · Developed by John Charles Sarwi · <a href="https://wa.me/255698170989">Contact the developer on WhatsApp</a></footer>
   </>;
 }
